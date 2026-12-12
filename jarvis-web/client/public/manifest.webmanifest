@@ -1,0 +1,14 @@
+{
+  "name": "Jarvis AI Companion",
+  "short_name": "Jarvis",
+  "description": "A calm, expressive Jarvis companion with secure device control.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#080d1b",
+  "theme_color": "#080d1b",
+  "orientation": "portrait-primary",
+  "icons": [
+    { "src": "/jarvis-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
