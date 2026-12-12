@@ -18,7 +18,11 @@ Build a Windows installer on Windows with `npm run build:win`; output is written
 
 The first foundation has a secure Electron shell, local Ollama chat, optional Anthropic chat, optional Manus API task creation, OS-backed encrypted credential storage, and basic system speech input/output when supported. The Manus provider starts a task but does not yet stream or retrieve its result. Speech recognition and voice quality depend on system services and installed voices.
 
-This is an early prototype, **not full Manus feature parity**. It currently does not control the PC, phone, or calls; does not include MCP connectors, browser automation, scheduling, memory, or creation tools. The staged plan is in [`ROADMAP.md`](ROADMAP.md). Do not add API keys to source code or commit them.
+## Web companion
+
+[`jarvis-web/`](jarvis-web/README.md) is a separate responsive web/PWA companion already present on the remote branch. It includes a phone-friendly control-room interface, provider settings, voice controls, onboarding, and pairing/confirmation screens. Its pairing and remote-action flows are a **demo UI**; they do not currently operate the desktop or phone or handle calls. The companion needs its own platform-specific setup; see its README and [`requirements.md`](jarvis-web/requirements.md).
+
+This repository therefore has two distinct prototypes: the Electron desktop app in `app/` and the PWA/web companion in `jarvis-web/`. Neither is full Manus feature parity. The desktop app does not yet control the PC, phone, or calls, and there is no production MCP connector, browser automation, scheduled-task engine, or complete document/media creation suite. The web companion has some local preferences and simulated actions, not a real remote-control agent. The staged plan is in [`ROADMAP.md`](ROADMAP.md). Do not add API keys to source code or commit them.
 
 ## OpenJarvis
 
