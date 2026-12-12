@@ -1,0 +1,47 @@
+name: Windows installer
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - '.github/workflows/windows-installer.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Install dependencies
+        working-directory: app
+        run: npm ci
+
+      - name: Audit for high and critical dependency issues
+        working-directory: app
+        run: npm audit --audit-level=high
+
+      - name: Build Windows x64 installer
+        working-directory: app
+        run: npm run build:win
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Jarvis-Windows-x64-${{ github.sha }}
+          path: app/release/*.exe
+          if-no-files-found: error
+          retention-days: 14

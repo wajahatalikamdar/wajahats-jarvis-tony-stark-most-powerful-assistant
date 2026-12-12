@@ -16,7 +16,7 @@ Build a Windows installer on Windows with `npm run build:win`; output is written
 
 ## Current capabilities and limits
 
-The first foundation has a secure Electron shell, local Ollama chat, optional Anthropic chat, optional Manus API task creation, OS-backed encrypted credential storage, and basic system speech input/output when supported. The Manus provider starts a task but does not yet stream or retrieve its result. Speech recognition and voice quality depend on system services and installed voices.
+The desktop foundation has a secure Electron shell, local Ollama chat, optional Anthropic chat, optional Manus API task execution with bounded result polling, OS-backed encrypted credential storage, and basic system speech input/output when supported. It never auto-confirms a Manus action; pending tasks are sent back to the user for review. Speech recognition and voice quality depend on system services and installed voices.
 
 ## Web companion
 

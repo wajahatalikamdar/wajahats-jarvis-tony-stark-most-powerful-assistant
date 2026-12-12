@@ -120,13 +120,60 @@ async function createManusTask(messages: ChatMessage[], settings: StoredSettings
   if (!lastUser) throw new Error('Enter a task for Manus first.');
   const response = await fetch('https://api.manus.ai/v2/task.create', {
     method: 'POST', headers: { 'content-type': 'application/json', 'x-manus-api-key': key },
-    body: JSON.stringify({ message: { content: lastUser } }),
+    body: JSON.stringify({ message: { content: lastUser }, interactive_mode: true, share_visibility: 'private' }),
     signal: AbortSignal.timeout(90_000),
   });
   const body = await response.json().catch(() => ({})) as { task_id?: string; task_url?: string; ok?: boolean; error?: { message?: string } };
   if (!response.ok || body.ok === false) throw new Error(body.error?.message ?? `Manus returned HTTP ${response.status}.`);
-  const id = body.task_id ?? 'created';
-  return `Manus accepted the task. Task ID: ${id}${body.task_url ? `\n${body.task_url}` : ''}\nThis first version starts tasks but does not yet stream or retrieve their results.`;
+  if (!body.task_id) throw new Error('Manus accepted the request but did not return a task ID.');
+  const taskId = body.task_id;
+  const taskUrl = body.task_url ?? `https://manus.im/app/${encodeURIComponent(taskId)}`;
+  const deadline = Date.now() + 90_000;
+  let latestAnswer = '';
+  let latestStatus = 'running';
+
+  while (Date.now() < deadline) {
+    const query = new URLSearchParams({ task_id: taskId, order: 'desc', limit: '30' });
+    const [messagesResponse, detailResponse] = await Promise.all([
+      fetch(`https://api.manus.ai/v2/task.listMessages?${query}`, {
+        headers: { 'x-manus-api-key': key }, signal: AbortSignal.timeout(25_000),
+      }),
+      fetch(`https://api.manus.ai/v2/task.detail?task_id=${encodeURIComponent(taskId)}`, {
+        headers: { 'x-manus-api-key': key }, signal: AbortSignal.timeout(25_000),
+      }),
+    ]);
+    const eventsBody = await messagesResponse.json().catch(() => ({})) as {
+      ok?: boolean; messages?: Array<{ type?: string; assistant_message?: { content?: string }; status_update?: { agent_status?: string; brief?: string; status_detail?: { waiting_description?: string } }; error_message?: { content?: string } }>;
+      error?: { message?: string };
+    };
+    const detailBody = await detailResponse.json().catch(() => ({})) as {
+      ok?: boolean; task?: { status?: string; has_running_background_jobs?: boolean; task_url?: string }; error?: { message?: string };
+    };
+    if (!messagesResponse.ok || eventsBody.ok === false) throw new Error(eventsBody.error?.message ?? `Could not read Manus task messages (HTTP ${messagesResponse.status}).`);
+    if (!detailResponse.ok || detailBody.ok === false) throw new Error(detailBody.error?.message ?? `Could not read Manus task status (HTTP ${detailResponse.status}).`);
+
+    const events = eventsBody.messages ?? [];
+    const answerEvent = events.find(event => event.type === 'assistant_message' && event.assistant_message?.content?.trim());
+    if (answerEvent?.assistant_message?.content) latestAnswer = answerEvent.assistant_message.content;
+    const statusEvent = events.find(event => event.type === 'status_update')?.status_update;
+    latestStatus = detailBody.task?.status ?? statusEvent?.agent_status ?? latestStatus;
+
+    if (latestStatus === 'error') {
+      const errorText = events.find(event => event.type === 'error_message')?.error_message?.content;
+      throw new Error(errorText || 'The Manus task failed.');
+    }
+    if (latestStatus === 'waiting') {
+      const why = statusEvent?.status_detail?.waiting_description || statusEvent?.brief || 'Manus needs your input or an action confirmation.';
+      return `${why}\nI have not confirmed any action. Continue or review the request in Manus: ${detailBody.task?.task_url ?? taskUrl}`;
+    }
+    if (latestStatus === 'stopped' && detailBody.task?.has_running_background_jobs === false) {
+      return `${latestAnswer || 'Manus finished the task.'}\n\nOpen task: ${detailBody.task.task_url ?? taskUrl}`;
+    }
+    await new Promise(resolve => setTimeout(resolve, 2_500));
+  }
+
+  const progress = latestAnswer ? `\nLatest update: ${latestAnswer}` : '';
+  return `Manus is still working, or its completion state is unknown. Open the task to review its progress: ${taskUrl}${progress}`;
 }
 
 ipcMain.handle('assistant:send', async (_event, messages: ChatMessage[]) => {

@@ -7,7 +7,7 @@ A Windows-first personal desktop assistant being built in the public `jarvis-waj
 - Electron + React desktop shell with an isolated renderer and a narrow IPC bridge.
 - Local-first Ollama chat (`http://127.0.0.1:11434` by default).
 - Optional Anthropic Messages API provider.
-- Optional Manus API task creation provider. This starts a Manus task; result retrieval/streaming is not implemented yet.
+- Optional Manus API task execution provider. It polls status for up to 90 seconds and returns a result if complete; it does not stream tokens or automatically confirm actions. Pending tasks include a link for the user to review in Manus.
 - API keys are encrypted through Electron `safeStorage` on this device and are not included in chat history or sent to the renderer.
 - Speech playback using installed system voices, and optional microphone recognition when supported by the operating system/runtime.
 - No arbitrary shell, mouse, keyboard, phone, or call controls are enabled in this build.
@@ -31,6 +31,10 @@ npm run build:win
 ```
 
 The installer output will be in `app/release/`. Code signing is not configured yet. Do not run untrusted builds as Administrator.
+
+## Download a Windows installer
+
+The repository's **Windows installer** GitHub Actions workflow runs on changes to `app/` and can also be started manually from the Actions tab. After a successful run, download the `Jarvis-Windows-x64-…` artifact from that run. Artifacts are retained for 14 days. The installer is unsigned, so Windows may show a SmartScreen warning; verify that it came from this repository before installing.
 
 ## Providers and keys
 
