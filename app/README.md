@@ -1,6 +1,6 @@
 # Jarvis — Wajahat Ali Kamdar
 
-A Windows-first personal desktop assistant being built in the public `jarvis-wajahat-ali` fork. This is a new implementation; it is not the closed-source Ania application. Current scope is an early foundation, not a complete Manus replacement.
+A Windows-first personal desktop assistant being built in the public `wajahats-jarvis-tony-stark-most-powerful-assistant` fork. This is a new implementation; it is not the closed-source Ania application. Current scope is an early foundation, not a complete Manus replacement.
 
 ## Current build
 
