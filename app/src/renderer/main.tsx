@@ -100,7 +100,7 @@ function App() {
 
   return <div className="shell">
     <aside className="sidebar">
-      <div className="brand"><div className="brand-mark"><span>J</span><i /></div><div><b>JARVIS</b><small>WAJAHAT ALI’S AI</small></div></div>
+      <div className="brand"><div className="brand-mark"><span>J</span><i /></div><div><b>JARVIS</b><small>WAJAHAT ALI KAMDAR’S AI</small></div></div>
       <div className="workspace-label">WORKSPACE</div>
       <button className="nav-item active"><span className="nav-icon">◉</span> Conversation</button>
       <button className="nav-item" onClick={() => setNotice('Task workflows are planned for a later build.')}><span className="nav-icon">⌘</span> Tasks <span className="soon">SOON</span></button>
@@ -108,7 +108,7 @@ function App() {
       <div className="sidebar-bottom">
         <div className="connection-card"><span className="status-dot"/><div><b>{settings ? providerLabel[settings.provider] : 'Loading provider'}</b><small>{settings?.provider === 'ollama' ? settings.ollamaModel : 'Ready when configured'}</small></div></div>
         <button className="nav-item" onClick={() => setSettingsOpen(true)}><span className="nav-icon">⚙</span> Settings</button>
-        <div className="user-profile"><div className="avatar">WA</div><div><b>Wajahat Ali</b><small>Personal assistant</small></div><span className="menu-dots">•••</span></div>
+        <div className="user-profile"><div className="avatar">WAK</div><div><b>Wajahat Ali Kamdar</b><small>Personal assistant</small></div><span className="menu-dots">•••</span></div>
       </div>
     </aside>
 
@@ -117,7 +117,7 @@ function App() {
       <section className="chat-area" aria-label="Conversation">
         <div className="welcome-row"><div className="orb"><div className="orb-core"/><span className="orb-ring ring-one"/><span className="orb-ring ring-two"/></div><div><span className="eyebrow">JARVIS · ONLINE</span><h2>Ready when you are.</h2><p>Ask a question or tell me what you want to figure out.</p></div></div>
         <div className="messages">{messages.map((message, index) => <div className={`message ${message.role}`} key={`${index}-${message.role}`}>
-          <div className="message-avatar">{message.role === 'assistant' ? <span>J</span> : 'WA'}</div>
+          <div className="message-avatar">{message.role === 'assistant' ? <span>J</span> : 'WAK'}</div>
           <div className="message-body"><div className="message-author">{message.role === 'assistant' ? 'Jarvis' : 'You'} <time>{message.role === 'assistant' ? 'ASSISTANT' : 'YOU'}</time></div><div className="message-text">{message.content.split('\n').map((line, i) => <React.Fragment key={i}>{line}{i < message.content.split('\n').length - 1 && <br/>}</React.Fragment>)}</div></div>
         </div>)}{busy && <div className="message assistant"><div className="message-avatar"><span>J</span></div><div className="message-body"><div className="message-author">Jarvis <time>THINKING</time></div><div className="typing"><i/><i/><i/></div></div></div>}<div ref={bottomRef}/></div>
       </section>

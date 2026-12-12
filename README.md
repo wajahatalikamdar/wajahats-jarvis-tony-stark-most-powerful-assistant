@@ -1,4 +1,4 @@
-# Jarvis — Wajahat Ali
+# Jarvis — Wajahat Ali Kamdar
 
 Jarvis is a new Windows-first personal AI desktop assistant being developed in this fork. It is **not** the original Ania application: the upstream Ania repository did not publish its application source. The original showcase README is preserved in [`ANIA_SHOWCASE.md`](ANIA_SHOWCASE.md).
 

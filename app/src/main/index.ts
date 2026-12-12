@@ -24,7 +24,7 @@ type StoredSettings = {
 
 type ChatMessage = { role: 'user' | 'assistant'; content: string };
 const APP_ORIGIN = 'http://localhost:5173';
-const SYSTEM_PROMPT = 'You are Jarvis, Wajahat Ali’s personal AI assistant. Be natural, clear, warm, and concise. Do not claim to perform actions you did not actually perform. Ask before any external, destructive, financial, or privacy-sensitive action.';
+const SYSTEM_PROMPT = 'You are Jarvis, Wajahat Ali Kamdar’s personal AI assistant. Be natural, clear, warm, and concise. Do not claim to perform actions you did not actually perform. Ask before any external, destructive, financial, or privacy-sensitive action.';
 let mainWindow: BrowserWindow | null = null;
 
 function settingsPath() {
@@ -194,7 +194,7 @@ ipcMain.handle('assistant:send', async (_event, messages: ChatMessage[]) => {
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1200, height: 800, minWidth: 800, minHeight: 600,
-    backgroundColor: '#0a0d14', title: 'Jarvis — Wajahat Ali',
+    backgroundColor: '#0a0d14', title: 'Jarvis — Wajahat Ali Kamdar',
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,

@@ -2,7 +2,8 @@
   "name": "jarvis-wajahat-ali",
   "version": "0.1.0",
   "private": true,
-  "description": "Jarvis — Wajahat Ali's local-first personal AI assistant",
+  "author": "Wajahat Ali Kamdar",
+  "description": "Jarvis — Wajahat Ali Kamdar's local-first personal AI assistant",
   "main": "./out/main/index.js",
   "scripts": {
     "dev": "electron-vite dev",
@@ -28,7 +29,7 @@
   },
   "build": {
     "appId": "ai.wajahatalikamdar.jarvis",
-    "productName": "Jarvis — Wajahat Ali",
+    "productName": "Jarvis — Wajahat Ali Kamdar",
     "directories": {
       "output": "release"
     },
