@@ -5,12 +5,15 @@ import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import { connectMcpServer, validateMcpEndpoint, type McpConnection, type McpToolInfo } from './mcp-client';
 import { PC_TOOL_DEFINITIONS, executePcTool } from './pc-tools';
+import { searchWeb } from './web-search';
 
-type Provider = 'ollama' | 'anthropic' | 'manus';
+type Provider = 'ollama' | 'openjarvis' | 'anthropic' | 'manus';
 type PublicSettings = {
   provider: Provider;
   ollamaUrl: string;
   ollamaModel: string;
+  openjarvisUrl: string;
+  openjarvisModel: string;
   anthropicModel: string;
   voiceOutput: boolean;
   hasAnthropicKey: boolean;
@@ -22,6 +25,8 @@ type StoredSettings = {
   provider?: Provider;
   ollamaUrl?: string;
   ollamaModel?: string;
+  openjarvisUrl?: string;
+  openjarvisModel?: string;
   anthropicModel?: string;
   voiceOutput?: boolean;
   secrets?: Record<string, string>;
@@ -73,6 +78,8 @@ async function publicSettings(): Promise<PublicSettings> {
     provider: saved.provider ?? 'ollama',
     ollamaUrl: saved.ollamaUrl ?? 'http://127.0.0.1:11434',
     ollamaModel: saved.ollamaModel ?? 'llama3.2',
+    openjarvisUrl: saved.openjarvisUrl ?? 'http://127.0.0.1:8000',
+    openjarvisModel: saved.openjarvisModel ?? '',
     anthropicModel: saved.anthropicModel ?? 'claude-sonnet-4-5',
     voiceOutput: saved.voiceOutput ?? true,
     hasAnthropicKey: Boolean(saved.secrets?.anthropic),
@@ -136,6 +143,7 @@ function validToolName(value: unknown): value is string { return typeof value ==
 function activeTools() {
   return [
     ...PC_TOOL_DEFINITIONS.map(tool => ({ key: `pc__${tool.name}`, providerName: `pc__${tool.name}`, serverId: '', name: tool.name, description: tool.description, schema: tool.inputSchema })),
+    { key: 'web__search', providerName: 'web_search', serverId: '', name: 'web_search', description: 'Search the live web and return a few current results with source URLs and snippets.', schema: { type: 'object', properties: { query: { type: 'string', minLength: 2, maxLength: 400 }, max_results: { type: 'integer', minimum: 1, maximum: 8 } }, required: ['query'], additionalProperties: false } },
     ...[...mcpConnections.entries()].flatMap(([serverId, active]) => active.tools.map(tool => ({
       key: `mcp__${serverId}__${tool.name}`, providerName: `mcp__${serverId}__${tool.name}`, serverId, name: tool.name,
       description: tool.description ?? '', schema: tool.inputSchema,
@@ -153,6 +161,12 @@ function resultText(value: unknown): string {
   return (text ?? 'Tool returned no result.').slice(0, 12_000);
 }
 async function runTool(tool: ReturnType<typeof activeTools>[number], args: Record<string, unknown>): Promise<string> {
+  if (tool.name === 'web_search') {
+    if (typeof args.query !== 'string') throw new Error('Search query must be a string.');
+    const maxResults = args.max_results === undefined ? 5 : args.max_results;
+    if (typeof maxResults !== 'number') throw new Error('max_results must be a number.');
+    return resultText(await searchWeb(args.query, maxResults));
+  }
   const window = mainWindow;
   if (!window) return 'Not executed: no application window is available to request confirmation.';
   const display = JSON.stringify(args, null, 2);
@@ -180,6 +194,8 @@ ipcMain.handle('settings:save', async (_event, input: Partial<PublicSettings> & 
     provider: input.provider ?? current.provider,
     ollamaUrl: input.ollamaUrl?.trim() || current.ollamaUrl,
     ollamaModel: input.ollamaModel?.trim() || current.ollamaModel,
+    openjarvisUrl: input.openjarvisUrl?.trim() || current.openjarvisUrl,
+    openjarvisModel: input.openjarvisModel?.trim() ?? current.openjarvisModel,
     anthropicModel: input.anthropicModel?.trim() || current.anthropicModel,
     voiceOutput: input.voiceOutput ?? current.voiceOutput,
     secrets,
@@ -217,6 +233,48 @@ async function chatWithOllama(messages: ChatMessage[], settings: StoredSettings)
     }
   }
   return 'The model reached the five-round tool limit without a final response.';
+}
+
+async function chatWithOpenJarvis(messages: ChatMessage[], settings: StoredSettings) {
+  const base = (settings.openjarvisUrl ?? 'http://127.0.0.1:8000').replace(/\/$/, '');
+  let model = settings.openjarvisModel?.trim() ?? '';
+  if (!model) {
+    const modelsResponse = await fetch(`${base}/v1/models`, { signal: AbortSignal.timeout(10_000) });
+    const modelsBody = await modelsResponse.json().catch(() => ({})) as { data?: Array<{ id?: string }> };
+    if (!modelsResponse.ok) throw new Error(`OpenJarvis model discovery returned HTTP ${modelsResponse.status}. Start its local API server or enter a model ID in Settings.`);
+    model = modelsBody.data?.find(item => typeof item.id === 'string' && item.id.trim())?.id ?? '';
+    if (!model) throw new Error('OpenJarvis reported no available models. Pull or configure a model, then retry.');
+  }
+
+  const tools = activeTools();
+  const history: Array<Record<string, unknown>> = [{ role: 'system', content: SYSTEM_PROMPT }, ...messages.map(message => ({ ...message }))];
+  for (let round = 0; round < 5; round++) {
+    const response = await fetch(`${base}/v1/chat/completions`, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ model, stream: false, messages: history, ...(tools.length ? { tools: tools.map(tool => ({ type: 'function', function: { name: tool.providerName, description: tool.description, parameters: tool.schema } })) } : {}) }),
+      signal: AbortSignal.timeout(120_000),
+    });
+    const body = await response.json().catch(() => ({})) as { choices?: Array<{ message?: { content?: string; tool_calls?: Array<{ id?: string; function?: { name?: string; arguments?: unknown } }> } }>; error?: { message?: string } };
+    if (!response.ok) throw new Error(body.error?.message ?? `OpenJarvis returned HTTP ${response.status}. Is its local API server running?`);
+    const assistant = body.choices?.[0]?.message;
+    if (!assistant) return 'OpenJarvis returned an empty response.';
+    if (!assistant.tool_calls?.length) return assistant.content ?? 'OpenJarvis returned an empty response.';
+    history.push({ role: 'assistant', content: assistant.content ?? '', tool_calls: assistant.tool_calls });
+    for (const call of assistant.tool_calls) {
+      try {
+        if (typeof call.id !== 'string' || call.id.length > 256) throw new Error('Invalid tool call ID.');
+        const tool = tools.find(candidate => candidate.providerName === call.function?.name);
+        if (!tool) throw new Error('Unknown or unavailable tool name.');
+        let raw = call.function?.arguments;
+        if (typeof raw === 'string') raw = JSON.parse(raw);
+        const result = await runTool(tool, validateToolArgs(raw));
+        history.push({ role: 'tool', tool_call_id: call.id, content: result });
+      } catch (error) {
+        history.push({ role: 'tool', tool_call_id: typeof call.id === 'string' ? call.id : 'invalid', content: `Tool call failed: ${error instanceof Error ? error.message.slice(0, 1000) : 'invalid call'}` });
+      }
+    }
+  }
+  return 'OpenJarvis reached the five-round tool limit without a final response.';
 }
 
 async function chatWithAnthropic(messages: ChatMessage[], settings: StoredSettings) {
@@ -325,6 +383,7 @@ ipcMain.handle('assistant:send', async (_event, messages: ChatMessage[]) => {
   const settings = await readStored();
   switch (settings.provider ?? 'ollama') {
     case 'ollama': return chatWithOllama(sanitized, settings);
+    case 'openjarvis': return chatWithOpenJarvis(sanitized, settings);
     case 'anthropic': return chatWithAnthropic(sanitized, settings);
     case 'manus': return createManusTask(sanitized, settings);
     default: throw new Error('Unknown model provider.');

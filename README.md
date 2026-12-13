@@ -16,7 +16,7 @@ Build a Windows installer on Windows with `npm run build:win`; output is written
 
 ## Current capabilities and limits
 
-The app supports chat through Ollama or Anthropic tool/function-call loops, user-configured MCP servers over Streamable HTTP (optional encrypted bearer tokens), and these Windows actions: launch Notepad, Calculator, File Explorer, or Paint; retrieve limited system information; and open HTTP/HTTPS URLs. Connected MCP server tools are exposed to the assistant. A native app confirmation is required before a PC or MCP tool executes.
+The app supports chat through Ollama, an optional OpenJarvis local API server, Anthropic, or the Manus task API. Ollama, OpenJarvis, and Anthropic can use tool/function-call loops. The built-in tools include live web search (keyless You.com tier), opening music-search pages in YouTube Music or Spotify, launching Notepad, Calculator, File Explorer, or Paint, retrieving limited system information, and opening HTTP/HTTPS URLs. Connected MCP Streamable HTTP server tools are also exposed to the assistant. A native app confirmation is required before PC or MCP tools execute.
 
 It does not support arbitrary shell or filesystem operations, mouse or keyboard control, phone control, calls, remote phone control, or MCP over SSE/stdio. It is not broad Manus feature parity. Do not put API keys or bearer tokens in source code or commit them.
 
@@ -26,7 +26,7 @@ It does not support arbitrary shell or filesystem operations, mouse or keyboard 
 
 ## OpenJarvis
 
-OpenJarvis is included as a pinned Apache-2.0 Git submodule at `vendor/OpenJarvis`; it is not yet wired into the UI. To fetch its source after cloning:
+OpenJarvis is included as a pinned Apache-2.0 Git submodule at `vendor/OpenJarvis` and is available as an optional local API provider. The upstream Python server is not bundled; install and run it separately, then configure its address in Settings. To fetch its source after cloning:
 
 ```bash
 git submodule update --init --recursive

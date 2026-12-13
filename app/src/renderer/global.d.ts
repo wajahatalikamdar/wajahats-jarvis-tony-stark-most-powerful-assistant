@@ -6,9 +6,11 @@ declare global {
   interface Window {
     jarvis: {
       getSettings(): Promise<{
-        provider: 'ollama' | 'anthropic' | 'manus';
+        provider: 'ollama' | 'openjarvis' | 'anthropic' | 'manus';
         ollamaUrl: string;
         ollamaModel: string;
+        openjarvisUrl: string;
+        openjarvisModel: string;
         anthropicModel: string;
         voiceOutput: boolean;
         hasAnthropicKey: boolean;
@@ -16,17 +18,21 @@ declare global {
         mcpServers: McpServer[];
       }>;
       saveSettings(settings: {
-        provider?: 'ollama' | 'anthropic' | 'manus';
+        provider?: 'ollama' | 'openjarvis' | 'anthropic' | 'manus';
         ollamaUrl?: string;
         ollamaModel?: string;
+        openjarvisUrl?: string;
+        openjarvisModel?: string;
         anthropicModel?: string;
         voiceOutput?: boolean;
         anthropicKey?: string;
         manusKey?: string;
       }): Promise<{
-        provider: 'ollama' | 'anthropic' | 'manus';
+        provider: 'ollama' | 'openjarvis' | 'anthropic' | 'manus';
         ollamaUrl: string;
         ollamaModel: string;
+        openjarvisUrl: string;
+        openjarvisModel: string;
         anthropicModel: string;
         voiceOutput: boolean;
         hasAnthropicKey: boolean;

@@ -39,6 +39,19 @@ export const PC_TOOL_DEFINITIONS: PcToolDefinition[] = [
       additionalProperties: false,
     },
   },
+  {
+    name: 'pc_play_music',
+    description: 'Open a music search page for a song, artist, or playlist in YouTube Music or Spotify. The user chooses a result to start playback.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: { type: 'string', minLength: 1, maxLength: 300 },
+        service: { type: 'string', enum: ['youtube_music', 'spotify'] },
+      },
+      required: ['query', 'service'],
+      additionalProperties: false,
+    },
+  },
 ];
 
 const APP_EXECUTABLES: Record<string, string> = {
@@ -115,6 +128,25 @@ export async function executePcTool(name: string, args: unknown): Promise<unknow
         throw new Error(`Could not open URL: ${error instanceof Error ? error.message : 'unknown error'}`);
       }
       return { opened: parsed.href };
+    }
+    case 'pc_play_music': {
+      const input = validateArguments(args, ['query', 'service']);
+      if (typeof input.query !== 'string' || input.query.trim().length < 1 || input.query.length > 300) {
+        throw new Error('Music query must be a string between 1 and 300 characters.');
+      }
+      if (input.service !== 'youtube_music' && input.service !== 'spotify') {
+        throw new Error('Music service must be youtube_music or spotify.');
+      }
+      const query = input.query.trim();
+      const href = input.service === 'spotify'
+        ? `https://open.spotify.com/search/${encodeURIComponent(query)}`
+        : `https://music.youtube.com/search?q=${encodeURIComponent(query)}`;
+      try {
+        await shell.openExternal(href);
+      } catch (error) {
+        throw new Error(`Could not open music search: ${error instanceof Error ? error.message : 'unknown error'}`);
+      }
+      return { opened: href, query, service: input.service, note: 'Select a result in the music app or browser to begin playback.' };
     }
     default:
       throw new Error(`Unknown PC tool: ${name.slice(0, 64)}.`);

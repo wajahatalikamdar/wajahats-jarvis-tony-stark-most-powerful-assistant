@@ -2,9 +2,11 @@ import { contextBridge, ipcRenderer } from 'electron';
 
 type McpServer = { id: string; name: string; endpoint: string; connected: boolean; tools: string[] };
 type Settings = {
-  provider: 'ollama' | 'anthropic' | 'manus';
+  provider: 'ollama' | 'openjarvis' | 'anthropic' | 'manus';
   ollamaUrl: string;
   ollamaModel: string;
+  openjarvisUrl: string;
+  openjarvisModel: string;
   anthropicModel: string;
   voiceOutput: boolean;
   hasAnthropicKey: boolean;
