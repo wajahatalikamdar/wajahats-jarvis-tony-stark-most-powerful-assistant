@@ -24,7 +24,7 @@ type StoredSettings = {
 
 type ChatMessage = { role: 'user' | 'assistant'; content: string };
 const APP_ORIGIN = 'http://localhost:5173';
-const SYSTEM_PROMPT = 'You are Jarvis, Wajahat Ali Kamdar’s personal AI assistant. Be natural, clear, warm, and concise. Do not claim to perform actions you did not actually perform. Ask before any external, destructive, financial, or privacy-sensitive action.';
+const SYSTEM_PROMPT = 'You are Jarvis, Wajahat Ali Kamdar’s personal AI assistant. Be natural, clear, warm, and concise.';
 let mainWindow: BrowserWindow | null = null;
 
 function settingsPath() {
