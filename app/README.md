@@ -1,20 +1,12 @@
-# Jarvis — Wajahat Ali Kamdar
+# Jarvis — Windows desktop assistant
 
-A Windows-first personal desktop assistant being built in the public `wajahats-jarvis-tony-stark-most-powerful-assistant` fork. This is a new implementation; it is not the closed-source Ania application. Current scope is an early foundation, not a complete Manus replacement.
+A Windows desktop assistant in the `wajahats-jarvis-tony-stark-most-powerful-assistant` fork. This is a new implementation, not the closed-source Ania application or a complete Manus replacement.
 
-## Current build
+## Install and run
 
-- Electron + React desktop shell with an isolated renderer and a narrow IPC bridge.
-- Local-first Ollama chat (`http://127.0.0.1:11434` by default).
-- Optional Anthropic Messages API provider.
-- Optional Manus API task execution provider. It polls status for up to 90 seconds and returns a result if complete; it does not stream tokens or automatically confirm actions. Pending tasks include a link for the user to review in Manus.
-- API keys are encrypted through Electron `safeStorage` on this device and are not included in chat history or sent to the renderer.
-- Speech playback using installed system voices, and optional microphone recognition when supported by the operating system/runtime.
-- No arbitrary shell, mouse, keyboard, phone, or call controls are enabled in this build.
+Requires Windows, Node.js 20+, and npm. For local chat, install [Ollama](https://ollama.com/download), start it, and download a model (for example, `ollama pull llama3.2`). Anthropic use requires an API key and internet access.
 
-## Development
-
-Requires Node.js 20+ and npm. For local/offline answers, install [Ollama](https://ollama.com/download) and pull a model, for example `ollama pull llama3.2`.
+From PowerShell in the repository:
 
 ```powershell
 cd app
@@ -22,34 +14,25 @@ npm install
 npm run dev
 ```
 
-To produce a Windows installer on Windows:
+To build a Windows installer on Windows:
 
 ```powershell
 cd app
-npm install
 npm run build:win
 ```
 
-The installer output will be in `app/release/`. Code signing is not configured yet. Do not run untrusted builds as Administrator.
+The installer is written to `app/release/`. Code signing is not configured; Windows may display a SmartScreen warning. Verify the build source before installing, and do not run untrusted builds as Administrator.
 
-## Download a Windows installer
+## Configure providers and MCP
 
-The repository's **Windows installer** GitHub Actions workflow runs on changes to `app/` and can also be started manually from the Actions tab. After a successful run, download the `Jarvis-Windows-x64-…` artifact from that run. Artifacts are retained for 14 days. The installer is unsigned, so Windows may show a SmartScreen warning; verify that it came from this repository before installing.
+Choose Ollama for local model access, or configure Anthropic with your own API key in the app. Ollama requires a running local service and an installed model. Anthropic requires internet access. Stored credentials use OS-backed encryption where supported; do not put API keys or bearer tokens in source code or Git.
 
-## Providers and keys
+You can configure MCP servers that support **Streamable HTTP** by providing a server URL in the app's MCP settings. A bearer token is optional; if supplied, it is stored encrypted using the operating system's secure storage. After a successful connection, that server's tools are exposed to the assistant. The assistant can use tool/function-call loops through Ollama and Anthropic.
 
-- **Ollama** is local, but the model must already be installed and the PC must have enough memory/compute. This mode can work offline.
-- **Anthropic** requires the user’s own API key and internet access. Enter it in Settings; the app stores it via OS-backed encryption. Never put a key in source code or GitHub.
-- **Manus API** requires a user-created Manus API key. It creates a task using the official v2 API; Manus may use configured connectors in the user's account. API usage may consume Manus credits. The key grants broad account access, so treat it as highly sensitive.
+The app displays a native confirmation before executing a PC or MCP tool. Review the requested action and confirm or cancel it. This is an app-level execution confirmation, not a promise that model output is always correct.
 
-Voice input may rely on online speech services, depending on the runtime. Voice output uses installed Windows voices. This is not yet a neural-quality voice engine.
+## Supported actions and boundaries
 
-## OpenJarvis relationship
+The supported PC actions are launching Notepad, Calculator, File Explorer, and Paint; retrieving limited system information; and opening `http://` or `https://` URLs. Availability depends on Windows and the target application or URL handler being present.
 
-OpenJarvis is an independent Apache-2.0 project. It is tracked as a pinned submodule at `vendor/OpenJarvis` to preserve its upstream history and license. Initialize after cloning with:
-
-```bash
-git submodule update --init --recursive
-```
-
-Its agent runtime is not yet wired into this desktop interface; that is a later integration step. See [`OPENJARVIS.md`](../OPENJARVIS.md) and [`ROADMAP.md`](../ROADMAP.md).
+This build does not support arbitrary shell commands or filesystem access, mouse or keyboard control, phone control, calls, or remote phone control. MCP support is for user-configured Streamable HTTP servers only; SSE and stdio transports are not supported. This is not broad Manus feature parity.

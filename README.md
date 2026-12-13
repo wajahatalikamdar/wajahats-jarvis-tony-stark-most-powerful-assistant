@@ -1,10 +1,10 @@
 # Wajahat's Jarvis / Tony Stark / Most Powerful Assistant
 
-Jarvis is a new Windows-first personal AI desktop assistant being developed in this fork. It is **not** the original Ania application: the upstream Ania repository did not publish its application source. The original showcase README is preserved in [`ANIA_SHOWCASE.md`](ANIA_SHOWCASE.md).
+Jarvis is a Windows desktop assistant being developed in this fork. It is a new implementation, **not** the original Ania application: the upstream Ania repository did not publish its application source. The original showcase README is preserved in [`ANIA_SHOWCASE.md`](ANIA_SHOWCASE.md).
 
 ## Start the app
 
-The current app is in [`app/`](app/README.md). Install Node.js 20+ and, for offline chat, install [Ollama](https://ollama.com/download) and download a local model such as `llama3.2`.
+The current desktop app is in [`app/`](app/README.md). Install Windows, Node.js 20+, and npm. For local chat, install [Ollama](https://ollama.com/download), start it, and pull a model such as `llama3.2`.
 
 ```powershell
 cd app
@@ -12,17 +12,17 @@ npm install
 npm run dev
 ```
 
-Build a Windows installer on Windows with `npm run build:win`; output is written to `app/release/`. A signed installer is not configured yet.
+Build a Windows installer on Windows with `npm run build:win`; output is written to `app/release/`. Code signing is not configured. See the [app README](app/README.md) for provider and MCP configuration details.
 
 ## Current capabilities and limits
 
-The desktop foundation has a secure Electron shell, local Ollama chat, optional Anthropic chat, optional Manus API task execution with bounded result polling, OS-backed encrypted credential storage, and basic system speech input/output when supported. It never auto-confirms a Manus action; pending tasks are sent back to the user for review. Speech recognition and voice quality depend on system services and installed voices.
+The app supports chat through Ollama or Anthropic tool/function-call loops, user-configured MCP servers over Streamable HTTP (optional encrypted bearer tokens), and these Windows actions: launch Notepad, Calculator, File Explorer, or Paint; retrieve limited system information; and open HTTP/HTTPS URLs. Connected MCP server tools are exposed to the assistant. A native app confirmation is required before a PC or MCP tool executes.
+
+It does not support arbitrary shell or filesystem operations, mouse or keyboard control, phone control, calls, remote phone control, or MCP over SSE/stdio. It is not broad Manus feature parity. Do not put API keys or bearer tokens in source code or commit them.
 
 ## Web companion
 
-[`jarvis-web/`](jarvis-web/README.md) is a separate responsive web/PWA companion already present on the remote branch. It includes a phone-friendly control-room interface, provider settings, voice controls, onboarding, and pairing/confirmation screens. Its pairing and remote-action flows are a **demo UI**; they do not currently operate the desktop or phone or handle calls. The companion needs its own platform-specific setup; see its README and [`requirements.md`](jarvis-web/requirements.md).
-
-This repository therefore has two distinct prototypes: the Electron desktop app in `app/` and the PWA/web companion in `jarvis-web/`. Neither is full Manus feature parity. The desktop app does not yet control the PC, phone, or calls, and there is no production MCP connector, browser automation, scheduled-task engine, or complete document/media creation suite. The web companion has some local preferences and simulated actions, not a real remote-control agent. The staged plan is in [`ROADMAP.md`](ROADMAP.md). Do not add API keys to source code or commit them.
+[`jarvis-web/`](jarvis-web/README.md) is a separate responsive web/PWA companion. Its pairing and remote-action flows are demo UI; they do not operate the desktop or phone or handle calls. It is a separate prototype and does not provide remote phone control. See its README and [`requirements.md`](jarvis-web/requirements.md) for its setup and scope.
 
 ## OpenJarvis
 
