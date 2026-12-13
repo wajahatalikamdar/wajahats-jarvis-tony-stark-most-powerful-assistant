@@ -2,10 +2,6 @@
 
 A Windows-first personal desktop assistant being built in the public `wajahats-jarvis-tony-stark-most-powerful-assistant` fork. This is a new implementation; it is not the closed-source Ania application. Current scope is an early foundation, not a complete Manus replacement.
 
-## Built-in safety behavior
-
-For Ollama and Anthropic chat, Jarvis uses a default system prompt that supports lawful educational, historical, scientific, safety, prevention, and compliance discussion, while declining actionable help that would facilitate crime or harm. It should redirect unsafe requests to safe alternatives rather than block a subject merely because it is sensitive. This is model-level guidance, not a guaranteed moderation filter or a copy of Manus’s proprietary safety system; behavior can vary by model. The Manus API provider is subject to Manus’s own policies.
-
 ## Current build
 
 - Electron + React desktop shell with an isolated renderer and a narrow IPC bridge.
